@@ -17,7 +17,8 @@ docker run --rm -v "$PWD":/app -w /app -p 3000:3000 -e PORT=3000 \
   drogonframework/drogon:latest bash -lc "./build/cliuno_drogon"
 ```
 
-`PORT` (default 3000), `DB_FILE` (default `cliuno.db`), `JWT_SECRET_KEY` come from the env.
+`PORT` (default 3000), `DB_FILE` (default `cliuno.db`), `JWT_SECRET_KEY` (random until
+restart when unset) come from the env.
 
 ## Structure
 
