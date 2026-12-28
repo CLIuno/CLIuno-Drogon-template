@@ -13,13 +13,6 @@ namespace cliuno
 {
 namespace
 {
-const char *jwtSecret()
-{
-    if (const char *s = std::getenv("JWT_SECRET_KEY")) return s;
-    if (const char *s = std::getenv("JWT_SECRET")) return s;
-    return "cliuno-drogon-development-secret-change-me";
-}
-
 std::string compactJson(const Json::Value &v)
 {
     Json::StreamWriterBuilder b;
@@ -221,6 +214,18 @@ std::string randomToken(int bytes)
 }
 
 // -------------------------------------------------------------- JWT (HS256)
+// Random per process when unset, so there is no public default to sign tokens with.
+static const std::string &jwtSecret()
+{
+    static const std::string secret = [] {
+        for (const char *name : {"JWT_SECRET_KEY", "JWT_SECRET"})
+            if (const char *s = std::getenv(name); s && *s) return std::string(s);
+        LOG_WARN << "JWT_SECRET_KEY is not set; using a random one until restart";
+        return randomToken(32);
+    }();
+    return secret;
+}
+
 std::string signJwt(int64_t userId, const std::string &type, int ttlSeconds)
 {
     Json::Value header(Json::objectValue);
